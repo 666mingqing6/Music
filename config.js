@@ -386,5 +386,12 @@ var localMusic = [
     url: 'https://tu.646474.xyz/%E5%92%8F%E6%98%A5%20_DJ%E7%89%88.mp3',
     cover: 'https://tu.646474.xyz/%E5%92%8F%E6%98%A5%20_DJ%E7%89%88.jpg',
     lrc: 'https://tu.646474.xyz/%E5%92%8F%E6%98%A5%20_DJ%E7%89%88.lrc'
+  },
+  {
+    name: "Kingdom Hearts • Xion's Theme",
+    artist: 'Jenny',
+    url: 'https://tu.646474.xyz/Kingdom%20Hearts.mp3',
+    cover: 'https://tu.646474.xyz/Kingdom%20Hearts.jpg',
+    lrc: 'https://tu.646474.xyz/Kingdom%20Hearts.lrc'
   }
 ];
