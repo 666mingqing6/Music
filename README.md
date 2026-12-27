@@ -74,7 +74,7 @@ var localMusic = [ ... ];       // 本地音乐（url/cover/lrc 直链）
 | 无明确宽高 / 缺少标签 | `<img>` 无尺寸、输入框无名称 | 补 `width/height`、`aria-label`，移除 `user-scalable=no` |
 | SEO 83 | 无 meta description、无 robots.txt | 补齐 `description`、`robots.txt`、`sitemap.xml` |
 
-**维护约定**：修改 `css/`、`js/`、`img/` 下任意文件后，需同步修改 `index.html` 中的 `?v=20261227` 版本号（例如改为当天日期），否则已访问用户在长缓存期内会继续使用旧文件。`config.js` 不在长缓存范围内，修改后无需改版本号。
+**维护约定**：修改 `css/`、`js/`、`img/` 下任意文件后，需同步修改 `index.html` 中的 `?v=20261227b` 版本号（例如改为当天日期），否则已访问用户在长缓存期内会继续使用旧文件。`config.js` 不在长缓存范围内，修改后无需改版本号。
 
 ## 部署（Cloudflare Pages）
 

@@ -386,7 +386,7 @@ meting-api 仓库：
 4. **隐藏列表全量加载图片**：初始加载时 604 个请求 / 24.1 MB，其中绝大多数是隐藏播放列表里 300+ 张缩略图（本地封面单张最大 6 MB）。队列与搜索图片加 `loading="lazy" decoding="async"` 与 44×44 尺寸，首屏只加载可见项。
 5. **LCP 等待接口**：`loadTrack()` 原先 `await loadLyrics()` 后才揭开遮罩并开始播放，且遮罩要等歌单接口、封面、歌词全部就绪才揭开（慢网实测 LCP 渲染延迟 3.9 s）。改为 `init()` 中立即揭开遮罩、先绘制 UI 外壳与 23 KB 占位封面（背景层同时预置占位图），歌词异步加载（`_lyricLoadId` 仍保证竞态安全），`autoPlay` 不再等歌词。
 6. **其他**：`cover-art` 加 `fetchpriority="high" decoding="async"` 与宽高；预连接 API 与图床；`scrollTop` 重置延后到 `requestAnimationFrame` 消除强制同步回流。
-7. **缓存、SEO、无障碍**：新增 `_headers`（css/js/img 一年 immutable + `?v=20261227` 版本号）；新增 `robots.txt`、`sitemap.xml`、meta description；输入框补 `aria-label`；移除 `viewport` 的 `user-scalable=no`。
+7. **缓存、SEO、无障碍**：新增 `_headers`（css/js/img 一年 immutable + `?v=20261227b` 版本号）；新增 `robots.txt`、`sitemap.xml`、meta description；输入框补 `aria-label`；移除 `viewport` 的 `user-scalable=no`。
 
 ### 10.3 本地复测（Lighthouse 13.9.0 桌面预设）
 
