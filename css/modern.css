@@ -146,6 +146,7 @@ input[type="range"] {
     left: -25%;
     width: 150%;
     height: 150%;
+    background-image: url('../img/cover.webp');
     background-size: cover;
     background-position: center;
     filter: blur(100px) saturate(1.3);

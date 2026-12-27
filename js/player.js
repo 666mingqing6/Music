@@ -28,7 +28,7 @@ class MusicPlayer {
         this._loadId = 0;
         this._lyricLoadId = 0;
 
-        // 首屏遮罩是否已揭开（歌单/首曲信息/封面地址就绪后才揭开，只揭一次）
+        // 首屏遮罩是否已揭开（init 中立即揭开，只揭一次；保留幂等标记供兜底调用）
         this._revealed = false;
 
         // 播放统计（song_key 稳定计数 + 云同步）与账户模块
@@ -82,8 +82,11 @@ class MusicPlayer {
         this.initVolume();
         this.auth.initUI(this);
 
-        // 加载遮罩不在此处隐藏：由 loadTrack 在歌单/首曲信息/封面图真正加载完成后揭开
-        // （index.html 的 10 秒兜底仅在 player.js 异常时强制隐藏）
+        // 立即揭开遮罩：UI 外壳与 23 KB 占位封面先绘制（FCP/LCP 不再等歌单接口），
+        // 歌单/首曲/歌词到达后再逐步填充。原先要等歌单 + 封面 + 歌词全部就绪才揭开，
+        // 慢网下 LCP 会被接口耗时拖到数秒（PageSpeed 实测 elementRenderDelay 3.9s）。
+        this._revealOnce();
+
         try {
             await this.loadPlaylist();
             // 旧版以列表索引存的播放计数迁移到 song_key（歌单变动也不丢）
@@ -585,18 +588,6 @@ class MusicPlayer {
         if (loadId !== this._loadId) return;
         this.els.coverArt.src = coverUrl;
         this.els.bgCover.style.backgroundImage = `url(${coverUrl})`;
-
-        // 首屏揭开时机：封面图加载完成即揭开，不再等待歌词请求
-        // （歌词接口最长 6 秒超时，原先 await 歌词会直接拖慢 LCP）
-        if (!this._revealed) {
-            const img = this.els.coverArt;
-            if (img.complete) {
-                this._revealOnce();
-            } else {
-                img.addEventListener('load', () => this._revealOnce(), { once: true });
-                img.addEventListener('error', () => this._revealOnce(), { once: true });
-            }
-        }
 
         // 更新当前播放项的缩略图（用小尺寸图，与列表一致；主封面用 500y500）
         const currentCoverImg = document.querySelector(`.queue-item[data-idx="${this.currentIndex}"] .queue-item-cover`);
