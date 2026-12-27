@@ -2,18 +2,43 @@
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" content="#000000">
+    <meta name="description" content="MQ Music 音乐馆：网易云歌单与本地音乐混合播放的沉浸式个人音乐播放器，支持逐字歌词、音效、加权洗牌与云端播放记录同步。">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <title>MQ Music - 沉浸式音乐体验</title>
+    <link rel="preconnect" href="https://meting-api.646474.xyz" crossorigin>
+    <link rel="preconnect" href="https://p1.music.126.net">
+    <link rel="preconnect" href="https://tu.646474.xyz">
+    <link rel="dns-prefetch" href="https://p2.music.126.net">
+    <link rel="dns-prefetch" href="https://p3.music.126.net">
     <link rel="icon" type="image/webp" href="./img/icon.webp">
     <link rel="apple-touch-icon" href="./img/icon-r.webp">
     <link rel="manifest" href="./manifest.json">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.1/css/all.min.css">
-    <link rel="stylesheet" href="./css/modern.css">
+    <link rel="stylesheet" href="./css/modern.css?v=20261227">
 </head>
 <body>
+    <!-- 内嵌 SVG 图标集（Tabler Icons MIT / Simple Icons CC0）：全站图标零字体、零外链请求 -->
+    <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+        <symbol id="i-play" viewBox="0 0 24 24" fill="currentColor"><path d="M6 4v16a1 1 0 0 0 1.524 .852l13 -8a1 1 0 0 0 0 -1.704l-13 -8a1 1 0 0 0 -1.524 .852z"/></symbol>
+        <symbol id="i-pause" viewBox="0 0 24 24" fill="currentColor"><path d="M9 4h-2a2 2 0 0 0 -2 2v12a2 2 0 0 0 2 2h2a2 2 0 0 0 2 -2v-12a2 2 0 0 0 -2 -2z"/><path d="M17 4h-2a2 2 0 0 0 -2 2v12a2 2 0 0 0 2 2h2a2 2 0 0 0 2 -2v-12a2 2 0 0 0 -2 -2z"/></symbol>
+        <symbol id="i-prev" viewBox="0 0 24 24" fill="currentColor"><path d="M19.496 4.136l-12 7a1 1 0 0 0 0 1.728l12 7a1 1 0 0 0 1.504 -.864v-14a1 1 0 0 0 -1.504 -.864z"/><path d="M4 4a1 1 0 0 1 .993 .883l.007 .117v14a1 1 0 0 1 -1.993 .117l-.007 -.117v-14a1 1 0 0 1 1 -1z"/></symbol>
+        <symbol id="i-next" viewBox="0 0 24 24" fill="currentColor"><path d="M3 5v14a1 1 0 0 0 1.504 .864l12 -7a1 1 0 0 0 0 -1.728l-12 -7a1 1 0 0 0 -1.504 .864z"/><path d="M20 4a1 1 0 0 1 .993 .883l.007 .117v14a1 1 0 0 1 -1.993 .117l-.007 -.117v-14a1 1 0 0 1 1 -1z"/></symbol>
+        <symbol id="i-check" viewBox="0 0 24 24" fill="currentColor"><path d="M17 3.34a10 10 0 1 1 -14.995 8.984l-.005 -.324l.005 -.324a10 10 0 0 1 14.995 -8.336zm-1.293 5.953a1 1 0 0 0 -1.32 -.083l-.094 .083l-3.293 3.292l-1.293 -1.292l-.094 -.083a1 1 0 0 0 -1.403 1.403l.083 .094l2 2l.094 .083a1 1 0 0 0 1.226 0l.094 -.083l4 -4l.083 -.094a1 1 0 0 0 -.083 -1.32z"/></symbol>
+        <symbol id="i-github" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></symbol>
+        <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 10m-7 0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0"/><path d="M21 21l-6 -6"/></symbol>
+        <symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0"/><path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2"/></symbol>
+        <symbol id="i-sliders" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 6m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/><path d="M4 6l8 0"/><path d="M16 6l4 0"/><path d="M8 12m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/><path d="M4 12l2 0"/><path d="M10 12l10 0"/><path d="M17 18m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/><path d="M4 18l11 0"/><path d="M19 18l1 0"/></symbol>
+        <symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l11 0"/><path d="M9 12l11 0"/><path d="M9 18l11 0"/><path d="M5 6l0 .01"/><path d="M5 12l0 .01"/><path d="M5 18l0 .01"/></symbol>
+        <symbol id="i-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0"/><path d="M3.6 9h16.8"/><path d="M3.6 15h16.8"/><path d="M11.5 3a17 17 0 0 0 0 18"/><path d="M12.5 3a17 17 0 0 1 0 18"/></symbol>
+        <symbol id="i-disc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0"/><path d="M12 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/><path d="M7 12a5 5 0 0 1 5 -5"/><path d="M12 17a5 5 0 0 0 5 -5"/></symbol>
+        <symbol id="i-lyrics" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z"/><path d="M9 9l1 0"/><path d="M9 13l6 0"/><path d="M9 17l6 0"/></symbol>
+        <symbol id="i-chevron-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6l6 -6"/></symbol>
+        <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6l-12 12"/><path d="M6 6l12 12"/></symbol>
+        <symbol id="i-spinner" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 9 9"/></symbol>
+    </svg>
+
     <div id="app">
         <!-- 动态背景层 -->
         <div id="bg-layer">
@@ -29,7 +54,7 @@
                 <div id="cover-section">
                     <div id="cover-container">
                         <div id="cover-glow"></div>
-                        <img id="cover-art" src="./img/cover.webp" alt="Album Cover" referrerpolicy="no-referrer">
+                        <img id="cover-art" src="./img/cover.webp" alt="Album Cover" width="600" height="600" fetchpriority="high" decoding="async" referrerpolicy="no-referrer">
                         <div id="cover-reflection"></div>
                     </div>
                 </div>
@@ -45,7 +70,7 @@
                     <div id="progress-bar">
                         <div id="progress-buffer"></div>
                         <div id="progress-fill"></div>
-                        <input type="range" id="progress-slider" min="0" max="100" value="0" step="0.1">
+                        <input type="range" id="progress-slider" min="0" max="100" value="0" step="0.1" aria-label="播放进度">
                     </div>
                     <div id="time-display">
                         <span id="time-current">0:00</span>
@@ -80,13 +105,13 @@
                         </svg>
                     </button>
                     <button id="btn-prev" class="control-btn" title="上一曲">
-                        <i class="fas fa-backward-step"></i>
+                        <svg class="icon" aria-hidden="true"><use href="#i-prev"></use></svg>
                     </button>
                     <button id="btn-play" class="control-btn play-btn" title="播放">
-                        <i class="fas fa-play"></i>
+                        <svg class="icon" aria-hidden="true"><use href="#i-play"></use></svg>
                     </button>
                     <button id="btn-next" class="control-btn" title="下一曲">
-                        <i class="fas fa-forward-step"></i>
+                        <svg class="icon" aria-hidden="true"><use href="#i-next"></use></svg>
                     </button>
                     <div id="volume-control" class="control-btn-wrap">
                         <button id="btn-volume" class="control-btn" title="音量">
@@ -102,13 +127,13 @@
                             </svg>
                         </button>
                         <div id="volume-slider-wrap">
-                            <input type="range" id="volume-slider" min="0" max="100" value="80">
+                            <input type="range" id="volume-slider" min="0" max="100" value="80" aria-label="音量">
                             <div id="volume-fill"></div>
                         </div>
                     </div>
                     <div id="effect-control" class="control-btn-wrap">
                         <button id="btn-effect" class="control-btn" title="音效">
-                            <i class="fas fa-sliders"></i>
+                            <svg class="icon" aria-hidden="true"><use href="#i-sliders"></use></svg>
                         </button>
                         <div id="effect-popup">
                             <div class="effect-popup-title">音效</div>
@@ -147,7 +172,7 @@
 
                     <div id="user-control" class="control-btn-wrap">
                         <button id="btn-user" class="control-btn" title="账户">
-                            <i class="fas fa-user"></i>
+                            <svg class="icon" aria-hidden="true"><use href="#i-user"></use></svg>
                         </button>
                         <div id="user-popup">
                             <div class="user-popup-title">账户</div>
@@ -156,15 +181,15 @@
                                     <button type="button" id="tab-user-login" class="user-tab active">登录</button>
                                     <button type="button" id="tab-user-register" class="user-tab">注册</button>
                                 </div>
-                                <input type="text" id="user-name-input" placeholder="用户名" autocomplete="username">
-                                <input type="password" id="user-pass-input" placeholder="密码（至少 6 位）" autocomplete="current-password">
+                                <input type="text" id="user-name-input" placeholder="用户名" autocomplete="username" aria-label="用户名">
+                                <input type="password" id="user-pass-input" placeholder="密码（至少 6 位）" autocomplete="current-password" aria-label="密码">
                                 <button type="button" id="btn-user-submit" class="user-submit-btn">登录</button>
                                 <div id="user-form-msg" class="user-form-msg"></div>
                                 <div class="user-form-hint">登录后播放记录云端同步，换浏览器不丢失</div>
                             </div>
                             <div id="user-logged" style="display:none">
                                 <div class="user-logged-name-row">
-                                    <i class="fas fa-circle-check"></i>
+                                    <svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>
                                     <span id="user-name-display"></span>
                                 </div>
                                 <div id="user-sync-info" class="user-form-msg"></div>
@@ -183,15 +208,15 @@
                 <!-- 面板切换标签 -->
                 <div id="panel-tabs">
                     <button class="panel-tab active" data-panel="lyrics">
-                        <i class="fa-regular fa-file-lines"></i>
+                        <svg class="icon" aria-hidden="true"><use href="#i-lyrics"></use></svg>
                         <span>歌词</span>
                     </button>
                     <button class="panel-tab" data-panel="queue">
-                        <i class="fas fa-list"></i>
+                        <svg class="icon" aria-hidden="true"><use href="#i-list"></use></svg>
                         <span>列表</span>
                     </button>
                     <button class="panel-tab" data-panel="search">
-                        <i class="fas fa-globe"></i>
+                        <svg class="icon" aria-hidden="true"><use href="#i-globe"></use></svg>
                         <span>搜索</span>
                     </button>
                 </div>
@@ -208,8 +233,8 @@
                 <!-- 播放列表面板 -->
                 <div id="panel-queue" class="panel-content">
                     <div id="queue-search">
-                        <i class="fas fa-search"></i>
-                        <input type="text" id="queue-search-input" placeholder="搜索歌曲...">
+                        <svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg>
+                        <input type="text" id="queue-search-input" placeholder="搜索歌曲..." aria-label="搜索播放列表">
                     </div>
                     <div id="queue-header">
                         <span id="queue-count">0 首歌曲</span>
@@ -220,19 +245,19 @@
                 <!-- 在线搜索面板 -->
                 <div id="panel-search" class="panel-content">
                     <div id="search-input-wrap">
-                        <i class="fas fa-search"></i>
-                        <input type="text" id="search-input" placeholder="输入歌名/歌手搜索...">
+                        <svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg>
+                        <input type="text" id="search-input" placeholder="输入歌名/歌手搜索..." aria-label="在线搜索歌曲">
                     </div>
                     <div id="search-hint">输入关键词后按回车搜索</div>
                     <div id="search-loading" style="display:none">
-                        <i class="fas fa-spinner fa-spin"></i> 搜索中...
+                        <svg class="icon icon-spin" aria-hidden="true"><use href="#i-spinner"></use></svg> 搜索中...
                     </div>
                     <div id="search-results"></div>
                 </div>
                 <!-- 桌面端版权提示 -->
                 <div id="footer-credit">
                     <a href="https://github.com/666mingqing6/Music" target="_blank" rel="noopener">
-                        <i class="fab fa-github"></i> 明轻
+                        <svg class="icon" aria-hidden="true"><use href="#i-github"></use></svg> 明轻
                     </a>
                 </div>
             </section>
@@ -241,26 +266,26 @@
         <!-- 移动端：版权提示 -->
         <div id="footer-credit-mobile">
             <a href="https://github.com/666mingqing6/Music" target="_blank" rel="noopener">
-                <i class="fab fa-github"></i> 明轻
+                <svg class="icon" aria-hidden="true"><use href="#i-github"></use></svg> 明轻
             </a>
         </div>
 
         <!-- 移动端：底部导航 -->
         <nav id="mobile-nav">
             <button class="nav-btn active" data-view="player">
-                <i class="fas fa-compact-disc"></i>
+                <svg class="icon" aria-hidden="true"><use href="#i-disc"></use></svg>
                 <span>播放</span>
             </button>
             <button class="nav-btn" data-view="lyrics">
-                <i class="fa-regular fa-file-lines"></i>
+                <svg class="icon" aria-hidden="true"><use href="#i-lyrics"></use></svg>
                 <span>歌词</span>
             </button>
             <button class="nav-btn" data-view="queue">
-                <i class="fas fa-list"></i>
+                <svg class="icon" aria-hidden="true"><use href="#i-list"></use></svg>
                 <span>列表</span>
             </button>
             <button class="nav-btn" data-view="search">
-                <i class="fas fa-globe"></i>
+                <svg class="icon" aria-hidden="true"><use href="#i-globe"></use></svg>
                 <span>搜索</span>
             </button>
         </nav>
@@ -269,7 +294,7 @@
         <div id="mobile-lyrics-view">
             <div id="mobile-lyrics-header">
                 <button id="btn-close-lyrics">
-                    <i class="fas fa-chevron-down"></i>
+                    <svg class="icon" aria-hidden="true"><use href="#i-chevron-down"></use></svg>
                 </button>
                 <div id="mobile-track-info">
                     <span id="mobile-track-title">歌曲名</span>
@@ -280,9 +305,9 @@
                 <div id="mobile-lyrics-container"></div>
             </div>
             <div id="mobile-lyrics-controls">
-                <button id="mobile-btn-prev"><i class="fas fa-backward-step"></i></button>
-                <button id="mobile-btn-play"><i class="fas fa-play"></i></button>
-                <button id="mobile-btn-next"><i class="fas fa-forward-step"></i></button>
+                <button id="mobile-btn-prev"><svg class="icon" aria-hidden="true"><use href="#i-prev"></use></svg></button>
+                <button id="mobile-btn-play"><svg class="icon" aria-hidden="true"><use href="#i-play"></use></svg></button>
+                <button id="mobile-btn-next"><svg class="icon" aria-hidden="true"><use href="#i-next"></use></svg></button>
             </div>
         </div>
 
@@ -291,16 +316,16 @@
             <div id="mobile-search-header">
                 <span>在线搜索</span>
                 <button id="btn-close-search">
-                    <i class="fas fa-xmark"></i>
+                    <svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg>
                 </button>
             </div>
             <div id="mobile-search-input-wrap">
-                <i class="fas fa-search"></i>
-                <input type="text" id="mobile-search-input" placeholder="输入歌名/歌手搜索...">
+                <svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg>
+                <input type="text" id="mobile-search-input" placeholder="输入歌名/歌手搜索..." aria-label="在线搜索歌曲">
             </div>
             <div id="mobile-search-hint">输入关键词后按回车搜索</div>
             <div id="mobile-search-loading" style="display:none">
-                <i class="fas fa-spinner fa-spin"></i> 搜索中...
+                <svg class="icon icon-spin" aria-hidden="true"><use href="#i-spinner"></use></svg> 搜索中...
             </div>
             <div id="mobile-search-results"></div>
         </div>
@@ -310,12 +335,12 @@
             <div id="mobile-queue-header">
                 <span>播放列表</span>
                 <button id="btn-close-queue">
-                    <i class="fas fa-xmark"></i>
+                    <svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg>
                 </button>
             </div>
             <div id="mobile-queue-search">
-                <i class="fas fa-search"></i>
-                <input type="text" id="mobile-queue-search-input" placeholder="搜索歌曲...">
+                <svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg>
+                <input type="text" id="mobile-queue-search-input" placeholder="搜索歌曲..." aria-label="搜索播放列表">
             </div>
             <div id="mobile-queue-list"></div>
         </div>
@@ -344,8 +369,8 @@
             }
         }, 10000);
     </script>
-    <script src="./js/playstats.js"></script>
-    <script src="./js/auth.js"></script>
-    <script src="./js/player.js"></script>
+    <script src="./js/playstats.js?v=20261227"></script>
+    <script src="./js/auth.js?v=20261227"></script>
+    <script src="./js/player.js?v=20261227"></script>
 </body>
 </html>

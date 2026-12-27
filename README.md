@@ -12,6 +12,8 @@
 - **账户系统**：注册/登录后播放计数云端同步（D1），换浏览器/设备不丢失；游客模式完整可用（纯 localStorage）
 - **Web Audio 音效**：3D 环绕 / 沉浸 / 现场感 / 迷幻 / 流行 / 重低音
 - **逐行 + 逐字歌词**、MediaSession（锁屏控制）、移动端适配、PWA
+- **内嵌 SVG 图标**：全部图标为页面内联 `<symbol>` + `<use>`，不加载任何图标字体或外部 CSS
+- **首屏性能**：封面懒加载与按展示尺寸取图、默认封面 23 KB、首屏揭开不等待歌词接口
 
 ## 架构
 
@@ -23,7 +25,10 @@
 │   ├── playstats.js  # 播放计数（song_key 稳定标识 + 云同步调度）
 │   └── auth.js       # 账户模块（登录/注册/登出 + 计数同步 UI）
 ├── css/modern.css    # 样式
-├── img/              # 图标与默认封面
+├── img/              # 图标与默认封面（cover.webp 480×480 / 23 KB）
+├── _headers          # Cloudflare Pages 缓存策略（css/js/img 长缓存）
+├── robots.txt        # 爬虫规则
+├── sitemap.xml       # 站点地图
 └── manifest.json     # PWA manifest
 ```
 
@@ -54,6 +59,22 @@ var shufflePrior = 4;           // 新歌冷启动平滑底数（越大新歌特
 var shuffleAlpha = 1;           // 播放次数偏置强度（0=纯均匀，1=线性）
 var localMusic = [ ... ];       // 本地音乐（url/cover/lrc 直链）
 ```
+
+## 性能优化（2026-12-27，依据 PageSpeed Insights 报告）
+
+| 报告问题 | 根因 | 优化 |
+|---|---|---|
+| 改进图片传送 321 KiB | `img/cover.webp` 为 1500×1377 / 354 KB | 裁剪压缩为 480×480 / 23 KB（显示约 422px） |
+| 改进图片传送 99 KiB | 主封面 `param=800y800` 193 KB | 改为 `param=500y500`（约 128 KB） |
+| 渲染阻塞 150 ms / 字体显示 100 ms | Font Awesome CDN CSS + 3 个 woff2 字体（约 300 KB） | 全部图标改为内嵌 SVG，移除 CDN |
+| 初始加载 604 请求 / 24 MB | 隐藏的播放列表一次性加载 300+ 张缩略图（含 6 MB 本地封面） | 队列/搜索图片 `loading="lazy"`，首屏只加载可见项 |
+| 缩略图过大 | 150×150、300×300 用于 44px 容器 | 统一 `param=100y100`（2x 屏足够） |
+| LCP 被拖慢 | 遮罩等待歌词接口（最长 6 秒超时）才揭开 | 封面加载即揭开，歌词异步加载；播放不再等歌词 |
+| 缓存寿命短 | 静态资源 `max-age=0` | `_headers` 对 css/js/img 设一年长缓存 + `?v=` 版本号 |
+| 无明确宽高 / 缺少标签 | `<img>` 无尺寸、输入框无名称 | 补 `width/height`、`aria-label`，移除 `user-scalable=no` |
+| SEO 83 | 无 meta description、无 robots.txt | 补齐 `description`、`robots.txt`、`sitemap.xml` |
+
+**维护约定**：修改 `css/`、`js/`、`img/` 下任意文件后，需同步修改 `index.html` 中的 `?v=20261227` 版本号（例如改为当天日期），否则已访问用户在长缓存期内会继续使用旧文件。`config.js` 不在长缓存范围内，修改后无需改版本号。
 
 ## 部署（Cloudflare Pages）
 

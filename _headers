@@ -1,0 +1,10 @@
+# Cloudflare Pages 缓存策略
+# index.html 与 config.js 不在长缓存范围内：始终保持重新校验，确保页面与配置及时更新。
+# css/js/img 通过 index.html 中的 ?v=20261227 版本号做缓存失效；修改这些目录下的文件后，
+# 请同步更新 index.html 里的版本号（?v=YYYYMMDD），否则已访问用户最多一年内仍使用旧文件。
+/css/*
+  Cache-Control: public, max-age=31536000, immutable
+/js/*
+  Cache-Control: public, max-age=31536000, immutable
+/img/*
+  Cache-Control: public, max-age=31536000, immutable

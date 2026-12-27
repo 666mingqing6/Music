@@ -359,3 +359,51 @@ meting-api 仓库：
 ```
 
 > ★ 为里程碑提交
+
+---
+
+## 十、PageSpeed 性能优化（2026-12-27）
+
+依据 PageSpeed Insights 桌面端报告（性能 82 / 无障碍 80 / 最佳做法 73 / SEO 83）逐项治理。
+
+### 10.1 优化前报告要点
+
+| 指标 | 数值 |
+|---|---|
+| FCP | 0.6 s |
+| LCP | 1.9 s |
+| TBT | 40 ms |
+| CLS | 0 |
+| Speed Index | 3.8 s |
+
+主要问题：改进图片传送 321 KiB、渲染阻塞 150 ms、字体显示 100 ms、未使用 JS 81 KiB / CSS 18 KiB、旧版 JS 21 KiB、图片缺少宽高、输入框缺少标签、缺少 meta description 与 robots.txt。
+
+### 10.2 根因与改动
+
+1. **图标字体（最大渲染阻塞源）**：Font Awesome CDN CSS（约 19 KB gzip）+ 3 个 woff2（约 300 KB）阻塞渲染并占用字体显示时间。全部 16 个图标改为 `index.html` 内联 SVG `<symbol>`（Tabler Icons MIT + Simple Icons CC0），`player.js` 播放/暂停改为切换 `<use href>`，移除 Font Awesome 外链。
+2. **默认封面 354 KB**：`img/cover.webp` 原为 1500×1377 RGBA，实际显示约 422 px。裁剪压缩为 480×480 / 23 KB，节省约 330 KB。
+3. **主封面 800y800**：网易云图床 800y800 约 193 KB，改为 500y500（约 128 KB）；队列缩略图 150y150 → 100y100，搜索封面 300y300 → 100y100（容器均为 44 px）。
+4. **隐藏列表全量加载图片**：初始加载时 604 个请求 / 24.1 MB，其中绝大多数是隐藏播放列表里 300+ 张缩略图（本地封面单张最大 6 MB）。队列与搜索图片加 `loading="lazy" decoding="async"` 与 44×44 尺寸，首屏只加载可见项。
+5. **LCP 等待歌词**：`loadTrack()` 原先 `await loadLyrics()` 后才揭开遮罩并开始播放，歌词接口最长 6 秒超时会直接拖慢 LCP。改为封面加载即揭开、歌词异步加载（`_lyricLoadId` 仍保证竞态安全），`autoPlay` 不再等歌词。
+6. **其他**：`cover-art` 加 `fetchpriority="high" decoding="async"` 与宽高；预连接 API 与图床；`scrollTop` 重置延后到 `requestAnimationFrame` 消除强制同步回流。
+7. **缓存、SEO、无障碍**：新增 `_headers`（css/js/img 一年 immutable + `?v=20261227` 版本号）；新增 `robots.txt`、`sitemap.xml`、meta description；输入框补 `aria-label`；移除 `viewport` 的 `user-scalable=no`。
+
+### 10.3 本地复测（Lighthouse 13.9.0 桌面预设）
+
+| 指标 | 优化前（线上） | 优化后（本地） |
+|---|---|---|
+| 请求数 | 604 | 64 |
+| 总传输 | 24.1 MB | 2.3 MB（其中 1.5 MB 为音频流本身） |
+| FCP | 1.1 s | 0.5 s |
+| LCP | 2.5 s | 0.5 s |
+| TBT | 2030 ms（本地网络抖动） | 70 ms |
+| 性能 / 无障碍 / SEO | 45 / 80 / 83（本地） | 93 / 100 / 100 |
+
+> 注：本地测试使用 `http://127.0.0.1`，不经过 CDN 与 `_headers`，绝对分数与线上不可直接对比；线上以部署后 PageSpeed 复测为准。
+
+### 10.4 遗留事项
+
+- **Cloudflare Pages Analytics**：线上页面末尾的 beacon 由 Cloudflare 自动注入（不在仓库内），会产生控制台 CORS 报错、旧版 JS 与废弃 API 提示；如不需要可在 Cloudflare Dashboard → Pages → 项目 → Metrics 关闭 Web Analytics。
+- **player.js 首屏未执行代码约 54 KiB**：搜索、音效、歌词等分支在首屏未执行，若要进一步压缩可拆分为按需加载模块；当前 TBT 已低于 100 ms，暂不引入构建复杂度。
+- **`tu.646474.xyz` 本地封面**：图床不支持缩放参数且缓存仅 1 天；已通过懒加载避免首屏加载，后续可考虑在上传前压缩或接入图片处理服务。
+

@@ -927,7 +927,25 @@ input[type="range"] {
     color: var(--color-text-primary);
 }
 
-.user-logged-name-row i {
+/* ========== 内嵌 SVG 图标（替代 Font Awesome 字体） ========== */
+.icon {
+    display: inline-block;
+    width: 1em;
+    height: 1em;
+    flex-shrink: 0;
+    vertical-align: -0.125em;
+    pointer-events: none;
+}
+
+.icon-spin {
+    animation: icon-spin 0.9s linear infinite;
+}
+
+@keyframes icon-spin {
+    to { transform: rotate(360deg); }
+}
+
+.user-logged-name-row .icon {
     color: #4ade80;
     font-size: 0.9rem;
 }
@@ -993,7 +1011,7 @@ input[type="range"] {
     background: var(--color-surface-active);
 }
 
-.panel-tab i {
+.panel-tab .icon {
     font-size: 1rem;
 }
 
@@ -1091,7 +1109,7 @@ input[type="range"] {
     flex-shrink: 0;
 }
 
-#queue-search i {
+#queue-search .icon {
     color: var(--color-text-tertiary);
     font-size: 0.9rem;
 }
@@ -1221,7 +1239,7 @@ input[type="range"] {
     flex-shrink: 0;
 }
 
-#search-input-wrap i {
+#search-input-wrap .icon {
     color: var(--color-text-tertiary);
     font-size: 0.9rem;
 }
@@ -1342,7 +1360,7 @@ input[type="range"] {
     transition: color 0.2s var(--ease-out);
 }
 
-.nav-btn i {
+.nav-btn .icon {
     font-size: 1.25rem;
 }
 
@@ -1471,7 +1489,7 @@ input[type="range"] {
     border-bottom: 1px solid var(--color-border);
 }
 
-#mobile-queue-search i {
+#mobile-queue-search .icon {
     color: var(--color-text-tertiary);
     font-size: 0.9rem;
 }
@@ -1554,7 +1572,7 @@ input[type="range"] {
     border-bottom: 1px solid var(--color-border);
 }
 
-#mobile-search-input-wrap i {
+#mobile-search-input-wrap .icon {
     color: var(--color-text-tertiary);
     font-size: 0.9rem;
 }
