@@ -382,11 +382,11 @@ meting-api 仓库：
 
 1. **图标字体（最大渲染阻塞源）**：Font Awesome CDN CSS（约 19 KB gzip）+ 3 个 woff2（约 300 KB）阻塞渲染并占用字体显示时间。全部 16 个图标改为 `index.html` 内联 SVG `<symbol>`（Tabler Icons MIT + Simple Icons CC0），`player.js` 播放/暂停改为切换 `<use href>`，移除 Font Awesome 外链。
 2. **默认封面 354 KB**：`img/cover.webp` 原为 1500×1377 RGBA，实际显示约 422 px。裁剪压缩为 480×480 / 23 KB，节省约 330 KB。
-3. **主封面 800y800**：网易云图床 800y800 约 193 KB，改为 500y500（约 128 KB）；队列缩略图 150y150 → 100y100，搜索封面 300y300 → 100y100（容器均为 44 px）。
-4. **隐藏列表全量加载图片**：初始加载时 604 个请求 / 24.1 MB，其中绝大多数是隐藏播放列表里 300+ 张缩略图（本地封面单张最大 6 MB）。队列与搜索图片加 `loading="lazy" decoding="async"` 与 44×44 尺寸，首屏只加载可见项。
+3. **主封面 800y800**：网易云图床 800y800 约 193 KB，改为 400y400，避免部分封面在 500y500 下仍返回 400 KB 以上；队列缩略图 150y150 → 100y100，搜索封面 300y300 → 100y100（容器均为 44 px）。
+4. **隐藏列表全量加载图片**：初始加载时 604 个请求 / 24.1 MB，其中绝大多数是隐藏播放列表里 300+ 张缩略图（本地封面单张最大 6 MB）。队列改为按需渲染，首屏不构建桌面列表和移动端抽屉的 600+ 个节点；队列与搜索图片加 `loading="lazy" decoding="async"` 与 44×44 尺寸，打开列表后才加载可见项。
 5. **LCP 等待接口**：`loadTrack()` 原先 `await loadLyrics()` 后才揭开遮罩并开始播放，且遮罩要等歌单接口、封面、歌词全部就绪才揭开（慢网实测 LCP 渲染延迟 3.9 s）。改为 `init()` 中立即揭开遮罩、先绘制 UI 外壳与 23 KB 占位封面（背景层同时预置占位图），歌词异步加载（`_lyricLoadId` 仍保证竞态安全），`autoPlay` 不再等歌词。
 6. **其他**：`cover-art` 加 `fetchpriority="high" decoding="async"` 与宽高；预连接 API 与图床；`scrollTop` 重置延后到 `requestAnimationFrame` 消除强制同步回流。
-7. **缓存、SEO、无障碍**：新增 `_headers`（css/js/img 一年 immutable + `?v=20261227b` 版本号）；新增 `robots.txt`、`sitemap.xml`、meta description；输入框补 `aria-label`；移除 `viewport` 的 `user-scalable=no`。
+7. **缓存、SEO、无障碍**：新增 `_headers`（css/js/img 一年 immutable + `?v=20261227c` 版本号）；新增 `robots.txt`、`sitemap.xml`、meta description；输入框补 `aria-label`；移除 `viewport` 的 `user-scalable=no`。
 
 ### 10.3 本地复测（Lighthouse 13.9.0 桌面预设）
 
@@ -406,4 +406,5 @@ meting-api 仓库：
 - **Cloudflare Pages Analytics**：线上页面末尾的 beacon 由 Cloudflare 自动注入（不在仓库内），会产生控制台 CORS 报错、旧版 JS 与废弃 API 提示；如不需要可在 Cloudflare Dashboard → Pages → 项目 → Metrics 关闭 Web Analytics。
 - **player.js 首屏未执行代码约 54 KiB**：搜索、音效、歌词等分支在首屏未执行，若要进一步压缩可拆分为按需加载模块；当前 TBT 已低于 100 ms，暂不引入构建复杂度。
 - **`tu.646474.xyz` 本地封面**：图床不支持缩放参数且缓存仅 1 天；已通过懒加载避免首屏加载，后续可考虑在上传前压缩或接入图片处理服务。
+- **线上性能复测**：Cloudflare Analytics 和外部音频、封面链路会造成 TBT 与传输量波动，需以多次 Lighthouse 或 PageSpeed Insights 结果观察趋势；本次按需渲染已用于降低首屏列表样式与布局开销。
 

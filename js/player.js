@@ -65,6 +65,9 @@ class MusicPlayer {
 
         // 列表当前高亮元素（updateQueueHighlight O(1) 用）
         this._activeQueueEls = [];
+        // 队列列表按需渲染的脏标记（初始未渲染）
+        this._queueListDirty = true;
+        this._mobileQueueListDirty = true;
 
         // DOM 元素缓存
         this.els = {};
@@ -717,11 +720,11 @@ class MusicPlayer {
         // https 升级（网易云 CDN 支持），避免混合内容
         if (finalUrl.startsWith('http://')) finalUrl = 'https://' + finalUrl.slice(7);
 
-        // 网易云图片参数：主封面与背景共用 500y500（页面展示约 420px，800y800 约 193 KB，500y500 约 128 KB）
+        // 网易云图片参数：主封面与背景共用 400y400（页面展示约 422px；500y500 在部分封面可达 400 KB+，400y400 约 285 KB）
         if (/param=\d+[xy]\d+/i.test(finalUrl)) {
-            finalUrl = finalUrl.replace(/param=\d+[xy]\d+/gi, 'param=500y500');
+            finalUrl = finalUrl.replace(/param=\d+[xy]\d+/gi, 'param=400y400');
         } else if (/\.126\.net\//.test(finalUrl)) {
-            finalUrl += (finalUrl.includes('?') ? '&' : '?') + 'param=500y500';
+            finalUrl += (finalUrl.includes('?') ? '&' : '?') + 'param=400y400';
         }
 
         this.coverCache.set(url, finalUrl);
@@ -1876,13 +1879,32 @@ class MusicPlayer {
         this._playlistVersion++;
         this.els.queueCount.textContent = this.playlist.length + ' 首歌曲';
 
-        const html = this.playlist.map((track, idx) => this._queueItemHtml(track, idx)).join('');
-        // 点击处理由 bindEvents 中的事件委托完成，无需逐项绑定
-        this.els.queueList.innerHTML = html;
-        if (this.els.mobileQueueList) {
-            this.els.mobileQueueList.innerHTML = html;
-        }
+        // 列表按需渲染：仅在面板/抽屉可见时构建 DOM。
+        // 首屏不解析 300+ 项 ×2（桌面列表面板 + 移动端抽屉）的节点，显著降低主线程样式与布局耗时。
+        this._queueListDirty = true;
+        this._mobileQueueListDirty = true;
+        this._renderQueueIfNeeded();
+    }
 
+    _renderQueueIfNeeded() {
+        const desktopVisible = !!(this.els.panelQueue && this.els.panelQueue.classList.contains('active'));
+        const mobileVisible = !!(this.els.mobileQueueDrawer && this.els.mobileQueueDrawer.classList.contains('active'));
+        if (!desktopVisible && !mobileVisible) return;
+
+        let html = null;
+        const getHtml = () => {
+            if (html === null) html = this.playlist.map((track, idx) => this._queueItemHtml(track, idx)).join('');
+            return html;
+        };
+        // 点击处理由 bindEvents 中的事件委托完成，无需逐项绑定
+        if (desktopVisible && this._queueListDirty && this.els.queueList) {
+            this.els.queueList.innerHTML = getHtml();
+            this._queueListDirty = false;
+        }
+        if (mobileVisible && this._mobileQueueListDirty && this.els.mobileQueueList) {
+            this.els.mobileQueueList.innerHTML = getHtml();
+            this._mobileQueueListDirty = false;
+        }
         this.updateQueueHighlight();
     }
 
@@ -2131,10 +2153,13 @@ class MusicPlayer {
             this.pathPos = this.playPath.length - 1;
             this._capPlayPath();
             // 增量追加到列表（避免 300+ 项全量重建 DOM）；歌单变动，洗牌队列下轮重建
+            // 列表尚未渲染（按需渲染）时只置脏标记，打开面板/抽屉时会连同新曲一起渲染
             this._playlistVersion++;
             const itemHtml = this._queueItemHtml(newTrack, newIndex);
-            this.els.queueList.insertAdjacentHTML('beforeend', itemHtml);
-            if (this.els.mobileQueueList) {
+            if (!this._queueListDirty && this.els.queueList) {
+                this.els.queueList.insertAdjacentHTML('beforeend', itemHtml);
+            }
+            if (!this._mobileQueueListDirty && this.els.mobileQueueList) {
                 this.els.mobileQueueList.insertAdjacentHTML('beforeend', itemHtml);
             }
             this.els.queueCount.textContent = this.playlist.length + ' 首歌曲';
@@ -2158,7 +2183,10 @@ class MusicPlayer {
         this.els.panelQueue.classList.toggle('active', panel === 'queue');
         const panelSearch = document.getElementById('panel-search');
         if (panelSearch) panelSearch.classList.toggle('active', panel === 'search');
-        
+
+        // 队列面板首次可见时才渲染列表（按需渲染）
+        if (panel === 'queue') this._renderQueueIfNeeded();
+
         // 切换到搜索面板时聚焦输入框
         if (panel === 'search' && this.els.searchInput) {
             setTimeout(() => this.els.searchInput.focus(), 100);
@@ -2189,6 +2217,8 @@ class MusicPlayer {
         if (this.els.mobileQueueDrawer) {
             this.els.mobileQueueDrawer.classList.add('active');
         }
+        // 抽屉首次可见时才渲染列表（按需渲染）
+        this._renderQueueIfNeeded();
     }
     
     openMobileSearch() {
